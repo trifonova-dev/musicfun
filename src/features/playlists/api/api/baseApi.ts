@@ -1,6 +1,6 @@
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react'
 import {toast} from "react-toastify";
-import {isErrorWithDetail, isErrorWithErrorField} from "@/common/utils";
+import {isErrorWithDetail, isErrorWithProperty} from "@/common/utils";
 
 export const baseApi = createApi({
     reducerPath: 'baseApi',
@@ -27,7 +27,7 @@ export const baseApi = createApi({
                     break
 
                 case 404:
-                    if (isErrorWithErrorField(result.error.data)) {
+                    if (isErrorWithProperty(result.error.data, "error")) {
                         toast(result.error.data.error, {type: "error", theme: "colored"})
                     }
                     else {
