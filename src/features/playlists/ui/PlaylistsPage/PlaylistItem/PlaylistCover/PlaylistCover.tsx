@@ -3,7 +3,7 @@ import type {ChangeEvent} from "react";
 import {useDeletePlaylistCoverMutation, useUploadPlaylistCoverMutation} from "@/features/playlists/api/playlistsApi";
 import type {Images} from "@/common/types";
 import defaultCover from "@/assets/images/default-playlist-cover.png"
-import {toast} from "react-toastify";
+import {errorToast} from "@/common/utils";
 
 type Props = {
     playlistId: string
@@ -30,11 +30,11 @@ export const PlaylistCover = ({playlistId, images}: Props) => {
             return
         }
         if (!allowedTypes.includes(file.type)) {
-            toast('Only JPEG, PNG or GIF images are allowed', {type: "error", theme: "colored"},)
+            errorToast('Only JPEG, PNG or GIF images are allowed')
         }
 
         if (file.size > maxSize) {
-            toast('Max size is less than ' + maxSize, {type: "error", theme: "colored"})
+            errorToast('Max size is less than ' + maxSize)
         }
 
         uploadPlaylistCover({
