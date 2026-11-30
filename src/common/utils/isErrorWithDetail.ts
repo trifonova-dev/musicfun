@@ -1,11 +1,10 @@
 /**
  * Type predicate to narrow an unknown error to an object with a string 'message' property
  */
-import type {ApiErrorResponse} from "@/features/playlists/api/api/baseApi.types";
 
 export function isErrorWithDetail(
     error: unknown,
-): error is ApiErrorResponse {
+): error is { errors: { detail: string }[] } {
     return (
         typeof error === 'object' &&
         error != null &&

@@ -11,7 +11,7 @@ export const playlistsApi = baseApi.injectEndpoints({
     endpoints: build => ({
         fetchPlaylists: build.query<PlaylistsResponse, FetchPlaylistsArgs>({
             query: (params) => ({
-                url: `playlists2`,
+                url: `playlists`,
                 params
             }),
             providesTags: ["Playlist"],
