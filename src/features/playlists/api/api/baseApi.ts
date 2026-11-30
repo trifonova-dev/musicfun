@@ -27,10 +27,13 @@ export const baseApi = createApi({
                     break
 
                 case 404:
-                    // toast((result.error.data as { error: string }).error, {type: "error", theme: "colored"})
                     if (isErrorWithErrorField(result.error.data)) {
-                        toast(result.error.data.error, {type: "error", theme: "dark"})
+                        toast(result.error.data.error, {type: "error", theme: "colored"})
                     }
+                    else {
+                        toast(JSON.stringify(result.error.data), {type: 'error', theme: 'colored'})
+                    }
+
                     break
 
                 case 429:
