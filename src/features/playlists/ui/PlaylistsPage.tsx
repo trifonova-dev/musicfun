@@ -7,7 +7,6 @@ import {useFetchPlaylistsQuery} from "@/features/playlists/api/playlistsApi";
 import {useDebounceValue} from "@/common/hooks";
 import 'react-loading-skeleton/dist/skeleton.css'
 import {PlaylistSkeleton} from "@/features/playlists/ui/PlaylistsPage/PlaylistsSkeleton/PlaylistsSkeleton";
-import {toast} from "react-toastify";
 
 
 export const PlaylistsPage = () => {
@@ -16,7 +15,7 @@ export const PlaylistsPage = () => {
     const [pageSize, setPageSize] = useState(2)
 
     const debounceSearch = useDebounceValue(search)
-    const {data, isError, error, isLoading} = useFetchPlaylistsQuery({
+    const {data, isLoading} = useFetchPlaylistsQuery({
             search: debounceSearch,
             pageNumber: currentPage,
             pageSize
@@ -25,26 +24,26 @@ export const PlaylistsPage = () => {
         // skipPollingIfUnfocused: true,//if unfocus-skip polling interval
     )
 
-    if (error) {
-        if ('status' in error) {
-            //FetchBaseQueryError
-            const errMsg = 'error' in error ? error.error :
-                (error.data as { error: string }).error ||
-                (error.data as { message: string }).message ||
-                "Something went wrong"
-
-            toast(errMsg, {type: "error", theme: "colored"})
-        }
-        else {
-
-            // SerializedError
-            const errMsg = error.message || "Something went wrong"
-            toast(errMsg, {type: "error", theme: "colored"})
-        }
-        //
-    }
-
-    console.log({isError, error})
+    // if (error) {
+    //     if ('status' in error) {
+    //         //FetchBaseQueryError
+    //         const errMsg = 'error' in error ? error.error :
+    //             (error.data as { error: string }).error ||
+    //             (error.data as { message: string }).message ||
+    //             "Something went wrong"
+    //
+    //         toast(errMsg, {type: "error", theme: "colored"})
+    //     }
+    //     else {
+    //
+    //         // SerializedError
+    //         const errMsg = error.message || "Something went wrong"
+    //         toast(errMsg, {type: "error", theme: "colored"})
+    //     }
+    //     //
+    // }
+    //
+    // console.log({isError, error})
 
 
     const changePageSizeHandler = (size: number) => {

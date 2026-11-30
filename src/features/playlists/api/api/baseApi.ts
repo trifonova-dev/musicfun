@@ -1,5 +1,6 @@
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react'
 import {toast} from "react-toastify";
+import {isErrorWithDetail, isErrorWithErrorField} from "@/common/utils";
 
 export const baseApi = createApi({
     reducerPath: 'baseApi',
@@ -26,8 +27,31 @@ export const baseApi = createApi({
                     break
 
                 case 404:
-                    toast(result.error.status)
+                    // toast((result.error.data as { error: string }).error, {type: "error", theme: "colored"})
+                    if (isErrorWithErrorField(result.error.data)) {
+                        toast(result.error.data.error, {type: "error", theme: "dark"})
+                    }
+                    break
 
+                case 429:
+                    // 1. Type Assertions
+                    // toast((result.error.data as ApiErrorResponse).errors[0].detail, {
+                    //     type: "error",
+                    //     theme: "colored"
+                    // })
+                    // 2. JSON.stringify
+                    // toast(JSON.stringify(result.error.data) , {type: 'error', theme: 'colored'})
+                    // 3. Type Predicate
+                    if (isErrorWithDetail(result.error.data)) {
+                        toast(result.error.data.errors[0].detail, {type: "error", theme: "colored"})
+                    }
+                    else {
+                        toast(JSON.stringify(result.error.data), {type: 'error', theme: 'colored'})
+                    }
+                    break
+
+                default:
+                    toast('Some error occurred', {type: 'error', theme: 'colored'})
             }
         }
 
