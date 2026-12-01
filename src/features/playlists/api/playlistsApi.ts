@@ -1,11 +1,13 @@
 import type {
-    CreatePlaylistArgs, FetchPlaylistsArgs,
+    CreatePlaylistArgs,
+    FetchPlaylistsArgs,
     PlaylistData,
     PlaylistsResponse,
     UpdatePlaylistArgs
 } from "@/features/playlists/api/playlistsApi.types";
 import {baseApi} from "@/features/playlists/api/api/baseApi";
 import type {Images} from "@/common/types";
+
 
 export const playlistsApi = baseApi.injectEndpoints({
     endpoints: build => ({
@@ -55,6 +57,36 @@ export const playlistsApi = baseApi.injectEndpoints({
                     }
                 },
             }),
+            onQueryStarted: async ({playlistId, body}, {queryFulfilled, dispatch, getState}) => {
+                console.log('в кэше:', playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists'))
+                console.log(1)
+                const patchCollection = dispatch(
+                    playlistsApi.util.updateQueryData('fetchPlaylists', {
+                            pageNumber: 2,
+                            pageSize: 2,
+                            search: ""
+                        },
+                        (state) => {
+                            console.log(2)
+                            const index = state.data.findIndex(playlist => playlist.id === playlistId)
+                            if (index !== -1) {
+                                state.data[index].attributes = {
+                                    ...state.data[index].attributes, ...body
+                                }
+                            }
+                        }
+                    ),
+                )
+                try {
+                    console.log(3)
+                    await queryFulfilled
+                    console.log("success")
+                }
+                catch {
+                    patchCollection.undo()
+                    console.log("fail")
+                }
+            },
             invalidatesTags: ["Playlist"],
         }),
         uploadPlaylistCover: build.mutation<Images, { playlistId: string, file: File }>({

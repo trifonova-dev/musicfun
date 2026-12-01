@@ -19,9 +19,8 @@ export const EditPlaylistForm = ({playlistId, setPlaylistId, editPlaylistHandler
         updatePlaylist({
             playlistId,
             body: playlistsResponse
-        }).then(() => {
-            setPlaylistId(null)
         })
+        setPlaylistId(null)
     }
 
 
