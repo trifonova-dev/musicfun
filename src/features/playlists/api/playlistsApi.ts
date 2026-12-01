@@ -48,7 +48,7 @@ export const playlistsApi = baseApi.injectEndpoints({
         }),
         updatePlaylist: build.mutation<void, { playlistId: string, body: UpdatePlaylistArgs }>({
             query: ({playlistId, body}) => ({
-                url: `/playlists/${playlistId}`,
+                url: `/playlists/${playlistId}/errrrrr`,
                 method: 'put',
                 body: {
                     data: {
