@@ -48,7 +48,7 @@ export const playlistsApi = baseApi.injectEndpoints({
         }),
         updatePlaylist: build.mutation<void, { playlistId: string, body: UpdatePlaylistArgs }>({
             query: ({playlistId, body}) => ({
-                url: `/playlists/${playlistId}/errrrrr`,
+                url: `/playlists/${playlistId}`,
                 method: 'put',
                 body: {
                     data: {
@@ -61,32 +61,42 @@ export const playlistsApi = baseApi.injectEndpoints({
                 console.log('в кэше:', playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists'))
                 console.log(1)
 
-                const postEntries = playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists')
+                const args = playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists')
 
-                const patchCollection = dispatch(
-                    playlistsApi.util.updateQueryData('fetchPlaylists', {
-                            pageNumber: 1,
-                            pageSize: 1,
-                            search: ""
-                        },
-                        (state) => {
-                            console.log(2)
-                            const index = state.data.findIndex(playlist => playlist.id === playlistId)
-                            if (index !== -1) {
-                                state.data[index].attributes = {
-                                    ...state.data[index].attributes, ...body
+                const patchCollections: any[] = []
+
+                args.forEach((arg) => {
+                    patchCollections.push(
+                        dispatch(
+                            playlistsApi.util.updateQueryData('fetchPlaylists', {
+                                    pageNumber: arg.pageNumber,
+                                    pageSize: arg.pageSize,
+                                    search: arg.search
+                                },
+                                (state) => {
+                                    console.log(2)
+                                    const index = state.data.findIndex(playlist => playlist.id === playlistId)
+                                    if (index !== -1) {
+                                        state.data[index].attributes = {
+                                            ...state.data[index].attributes, ...body
+                                        }
+                                    }
                                 }
-                            }
-                        }
-                    ),
-                )
+                            ),
+                        )
+                    )
+                })
+
+
                 try {
                     console.log(3)
                     await queryFulfilled
                     console.log("success")
                 }
                 catch {
-                    patchCollection.undo()
+                    patchCollections.forEach(patchCollection => {
+                        patchCollection.undo()
+                    })
                     console.log("fail")
                 }
             },
