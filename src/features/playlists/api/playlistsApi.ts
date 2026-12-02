@@ -60,10 +60,13 @@ export const playlistsApi = baseApi.injectEndpoints({
             onQueryStarted: async ({playlistId, body}, {queryFulfilled, dispatch, getState}) => {
                 console.log('в кэше:', playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists'))
                 console.log(1)
+
+                const postEntries = playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists')
+
                 const patchCollection = dispatch(
                     playlistsApi.util.updateQueryData('fetchPlaylists', {
-                            pageNumber: 2,
-                            pageSize: 2,
+                            pageNumber: 1,
+                            pageSize: 1,
                             search: ""
                         },
                         (state) => {

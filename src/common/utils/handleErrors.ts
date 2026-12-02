@@ -11,7 +11,10 @@ export const handleErrors = (error: FetchBaseQueryError) => {
             break
 
         case 404:
-            if (isErrorWithProperty(error.data, "error")) {
+            if (isErrorWithDetail(error.data)) {
+                errorToast(trimToMaxLength(error.data.errors[0].detail))
+            }
+            else if (isErrorWithProperty(error.data, "error")) {
                 errorToast(error.data.error)
             }
             else {
