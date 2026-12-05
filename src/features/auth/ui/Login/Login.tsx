@@ -18,9 +18,9 @@ export const Login = () => {
 
             window.removeEventListener('message', receiveMessage)
             login({
-                code: "",
+                code,
                 redirectUri,
-                rememberMe: false
+                rememberMe: true
             })
         }
         window.addEventListener("message", receiveMessage)
