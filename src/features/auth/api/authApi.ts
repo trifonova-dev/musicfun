@@ -1,4 +1,4 @@
-import {baseApi} from "@/features/playlists/api/api/baseApi";
+import {baseApi} from "@/app/api/baseApi";
 import type {LoginArgs, LoginResponse, MeResponse} from "@/features/auth/api/authApi.types";
 import {AUTH_KEYS} from "@/common/constants";
 
@@ -33,10 +33,11 @@ export const authApi = baseApi.injectEndpoints({
                     body: {refreshToken}
                 }
             },
-            onQueryStarted: async (_args, {queryFulfilled}) => {
+            onQueryStarted: async (_args, {dispatch, queryFulfilled}) => {
                 await queryFulfilled
                 localStorage.removeItem(AUTH_KEYS.accessToken)
                 localStorage.removeItem(AUTH_KEYS.refreshToken)
+                dispatch(baseApi.util.resetApiState())
             }
         })
     }),

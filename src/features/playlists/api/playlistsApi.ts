@@ -5,7 +5,7 @@ import type {
     PlaylistsResponse,
     UpdatePlaylistArgs
 } from "@/features/playlists/api/playlistsApi.types";
-import {baseApi} from "@/features/playlists/api/api/baseApi";
+import {baseApi} from "@/app/api/baseApi";
 import type {Images} from "@/common/types";
 
 

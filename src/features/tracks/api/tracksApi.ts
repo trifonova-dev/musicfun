@@ -1,4 +1,4 @@
-import {baseApi} from "@/features/playlists/api/api/baseApi";
+import {baseApi} from "@/app/api/baseApi";
 import type {FetchTracksResponse} from "@/features/tracks/api/tracksApi.types";
 
 export const tracksApi = baseApi.injectEndpoints({
