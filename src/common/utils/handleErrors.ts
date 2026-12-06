@@ -23,7 +23,6 @@ export const handleErrors = (error: FetchBaseQueryError) => {
             break
 
         case 429:
-        case 401:
         case 403:
         case 400:
             // 1. Type Assertions
