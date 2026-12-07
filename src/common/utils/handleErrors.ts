@@ -25,14 +25,6 @@ export const handleErrors = (error: FetchBaseQueryError) => {
         case 429:
         case 403:
         case 400:
-            // 1. Type Assertions
-            // toast((result.error.data as ApiErrorResponse).errors[0].detail, {
-            //     type: "error",
-            //     theme: "colored"
-            // })
-            // 2. JSON.stringify
-            // toast(JSON.stringify(result.error.data) , {type: 'error', theme: 'colored'})
-            // 3. Type Predicate
             if (isErrorWithDetail(error.data)) {
                 errorToast(trimToMaxLength(error.data.errors[0].detail))
             }
@@ -40,6 +32,7 @@ export const handleErrors = (error: FetchBaseQueryError) => {
                 errorToast(JSON.stringify(error.data))
             }
             break
+
 
         default:
             if (error.status >= 500 && error.status < 600) {

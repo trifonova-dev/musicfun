@@ -26,6 +26,9 @@ export const baseQueryWithReauth: BaseQueryFn<
             try {
                 const refreshToken = localStorage.getItem(AUTH_KEYS.refreshToken)
 
+                if (refreshToken === null) {
+                    return result
+                }
                 const refreshResult = await baseQuery(
                     {
                         url: '/auth/refresh',
