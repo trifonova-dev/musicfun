@@ -1,5 +1,4 @@
 import s from "./PlaylistsPage.module.css"
-import {CreatePlaylistForm} from "@/features/playlists/ui/PlaylistsPage/CreatePlaylistForm/CreatePlaylistForm";
 import {type ChangeEvent, useState} from "react";
 import {Pagination} from "@/common/components";
 import {PlaylistsList} from "@/features/playlists/ui/PlaylistsPage/PlaylistsList/PlaylistsList";

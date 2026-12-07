@@ -2,6 +2,7 @@ import {useGetMeQuery} from "@/features/auth/api/authApi";
 import {useFetchPlaylistsQuery} from "@/features/playlists/api/playlistsApi";
 import {PlaylistsList} from "@/features/playlists/ui/PlaylistsPage/PlaylistsList/PlaylistsList";
 import {CreatePlaylistForm} from "@/features/playlists/ui/PlaylistsPage/CreatePlaylistForm/CreatePlaylistForm";
+import s from "./ProfilePage.module.css"
 
 export const ProfilePage = () => {
     const {data: meResponse} = useGetMeQuery()
@@ -15,7 +16,7 @@ export const ProfilePage = () => {
     return (
         <div>
             <h1>{meResponse?.login} page</h1>
-            <div>
+            <div className={s.container}>
                 <CreatePlaylistForm/>
                 <PlaylistsList playlists={playlistsResponse?.data || []} isPlaylistsLoading={isLoading}/>
             </div>
