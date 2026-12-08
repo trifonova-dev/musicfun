@@ -5,9 +5,8 @@ import type {
     UpdatePlaylistArgs
 } from "@/features/playlists/api/playlistsApi.types";
 import {baseApi} from "@/app/api/baseApi";
-import type {Images} from "@/common/types";
 import {playlistCreateResponseSchema, playlistsResponseSchema} from "@/features/playlists/model/playlists.schemas";
-import {errorToast} from "@/common/utils";
+import {withZodCatch} from "@/common/utils";
 import {imagesSchema} from "@/common/schemas";
 
 
@@ -18,15 +17,7 @@ export const playlistsApi = baseApi.injectEndpoints({
                 url: `playlists`,
                 params
             }),
-            responseSchema: playlistsResponseSchema,
-            catchSchemaFailure: (error) => {
-                errorToast('Zod error. Details in the console', error.issues)
-                return {
-                    status: 'CUSTOM_ERROR',
-                    error: 'Schema validation failed',
-                }
-
-            },
+            ...withZodCatch(playlistsResponseSchema),
             providesTags: ["Playlist"],
         }),
         getOnePlaylist: build.query<{ data: PlaylistData }, string>({
@@ -47,11 +38,7 @@ export const playlistsApi = baseApi.injectEndpoints({
                     }
                 },
             }),
-            responseSchema: playlistCreateResponseSchema,
-            catchSchemaFailure: error => {
-                errorToast('Zod error. Details in the console', error.issues)
-                return {status: 'CUSTOM_ERROR', error: 'Schema validation failed'}
-            },
+            ...withZodCatch(playlistCreateResponseSchema),
             invalidatesTags: ["Playlist"],
         }),
         deletePlaylist: build.mutation<void, string>({
@@ -118,8 +105,8 @@ export const playlistsApi = baseApi.injectEndpoints({
             },
             invalidatesTags: ["Playlist"],
         }),
-        uploadPlaylistCover: build.mutation<Images, { playlistId: string, file: File }>({
-            query: ({playlistId, file}) => {
+        uploadPlaylistCover: build.mutation({
+            query: ({playlistId, file}: { playlistId: string, file: File }) => {
                 const formData = new FormData()
                 formData.append("file", file)
                 return ({
@@ -128,11 +115,7 @@ export const playlistsApi = baseApi.injectEndpoints({
                     body: formData
                 })
             },
-            responseSchema: imagesSchema,
-            catchSchemaFailure: error => {
-                errorToast('Zod error. Details in the console', error.issues)
-                return {status: 'CUSTOM_ERROR', error: 'Schema validation failed'}
-            },
+            ...withZodCatch(imagesSchema),
             invalidatesTags: ["Playlist"]
         }),
         deletePlaylistCover: build.mutation<void, { playlistId: string }>({
