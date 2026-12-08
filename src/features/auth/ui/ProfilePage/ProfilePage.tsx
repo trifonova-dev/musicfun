@@ -10,9 +10,11 @@ export const ProfilePage = () => {
     const {data: playlistsResponse, isLoading} = useFetchPlaylistsQuery({
             userId: meResponse?.userId,
         },
+        {skip: !meResponse?.userId}
         // pollingInterval: 3000,//each request will repeat each 3 seconds
         // skipPollingIfUnfocused: true,//if unfocus-skip polling interval
     )
+
     return (
         <div>
             <h1>{meResponse?.login} page</h1>

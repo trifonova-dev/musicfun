@@ -14,7 +14,9 @@ export const authApi = baseApi.injectEndpoints({
                     method: "post",
                     url: "/auth/login",
                     body: {...payload, accessTokenTTL: "1h"}
+
                 }
+
             },
             onQueryStarted: async (_args, {dispatch, queryFulfilled}) => {
                 const {data} = await queryFulfilled
