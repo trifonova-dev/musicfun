@@ -1,7 +1,7 @@
 import {baseApi} from "@/app/api/baseApi";
 import type {LoginArgs} from "@/features/auth/api/authApi.types";
 import {AUTH_KEYS} from "@/common/constants";
-import {loginResponseSchema, meResponseSchema} from "@/common/schemas/auth.schemas";
+import {loginResponseSchema, meResponseSchema} from "@/features/auth/model/auth.schemas";
 import {withZodCatch} from "@/common/utils";
 
 export const authApi = baseApi.injectEndpoints({

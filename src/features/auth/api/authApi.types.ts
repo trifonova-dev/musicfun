@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import {loginResponseSchema, type meResponseSchema} from "@/common/schemas/auth.schemas";
+import {loginResponseSchema, type meResponseSchema} from "@/features/auth/model/auth.schemas";
 
 
 export type MeResponse = z.infer<typeof meResponseSchema>
