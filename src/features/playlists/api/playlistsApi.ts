@@ -8,16 +8,25 @@ import type {
 import {baseApi} from "@/app/api/baseApi";
 import type {Images} from "@/common/types";
 import {playlistsResponseSchema} from "@/features/playlists/model/playlists.schemas";
+import {errorToast} from "@/common/utils";
 
 
 export const playlistsApi = baseApi.injectEndpoints({
     endpoints: build => ({
-        fetchPlaylists: build.query<PlaylistsResponse, FetchPlaylistsArgs>({
-            query: (params) => ({
+        fetchPlaylists: build.query({
+            query: (params: FetchPlaylistsArgs) => ({
                 url: `playlists`,
                 params
             }),
             responseSchema: playlistsResponseSchema,
+            catchSchemaFailure: (error) => {
+                errorToast('Zod error. Details in the console', error.issues)
+                return {
+                    status: 'CUSTOM_ERROR',
+                    error: 'Schema validation failed',
+                }
+
+            },
             providesTags: ["Playlist"],
         }),
         getOnePlaylist: build.query<{ data: PlaylistData }, string>({

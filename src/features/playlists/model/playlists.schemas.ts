@@ -12,7 +12,6 @@ export const createPlaylistSchema = z.object({
 
 export const playlistMetaSchema = z.object({
     page: z.int().positive(),
-    // page: z.string(),
     pageSize: z.int().positive(),
     totalCount: z.int().nonnegative(),
     pagesCount: z.int().nonnegative(),
