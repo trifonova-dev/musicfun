@@ -8,4 +8,7 @@ export const baseApi = createApi({
     // keepUnusedDataFor: 60,
     // refetchOnReconnect: true,
     endpoints: () => ({}),
+    // skipSchemaValidation: process.env.NODE_ENV === "production" ,
+    // skip schema validation for response in tests, since we'll be mocking the response
 })
+console.log(process.env.NODE_ENV)

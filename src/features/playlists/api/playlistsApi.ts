@@ -18,6 +18,7 @@ export const playlistsApi = baseApi.injectEndpoints({
                 params
             }),
             ...withZodCatch(playlistsResponseSchema),
+            // skipSchemaValidation: process.env.NODE_ENV === "production" ,
             providesTags: ["Playlist"],
         }),
         getOnePlaylist: build.query<{ data: PlaylistData }, string>({
