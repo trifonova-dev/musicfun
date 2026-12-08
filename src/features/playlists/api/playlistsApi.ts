@@ -7,6 +7,7 @@ import type {
 } from "@/features/playlists/api/playlistsApi.types";
 import {baseApi} from "@/app/api/baseApi";
 import type {Images} from "@/common/types";
+import {playlistsResponseSchema} from "@/features/playlists/model/playlists.schemas";
 
 
 export const playlistsApi = baseApi.injectEndpoints({
@@ -16,6 +17,7 @@ export const playlistsApi = baseApi.injectEndpoints({
                 url: `playlists`,
                 params
             }),
+            responseSchema: playlistsResponseSchema,
             providesTags: ["Playlist"],
         }),
         getOnePlaylist: build.query<{ data: PlaylistData }, string>({

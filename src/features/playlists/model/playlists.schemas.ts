@@ -4,26 +4,30 @@ import {currentUserReactionSchema, imagesSchema, tagSchema, userSchema} from "@/
 export const createPlaylistSchema = z.object({
     title: z
         .string()
+        .trim()
         .min(1, 'The title length must be more than 1 character')
         .max(100, 'The title length must be less than 100 characters'),
-    description: z.string().max(1000, 'The description length must be less than 1000 characters.'),
+    description: z.string().trim().max(1000, 'The description length must be less than 1000 characters.'),
 })
 
 export const playlistMetaSchema = z.object({
     page: z.int().positive(),
+    // page: z.string(),
     pageSize: z.int().positive(),
-    totalCount: z.int().positive(),
-    pagesCount: z.int().positive(),
+    totalCount: z.int().nonnegative(),
+    pagesCount: z.int().nonnegative(),
 })
 
 export const playlistAttributesSchema = z.object({
     title: z.string(),
-    description: z.string(),
+    description: z.string().optional(),
     addedAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
     order: z.int(),
     dislikesCount: z.int().nonnegative(),
     likesCount: z.int().nonnegative(),
+    tracksCount: z.int().nonnegative(),
+    duration: z.int().nonnegative(),
     tags: z.array(tagSchema),
     images: imagesSchema,
     user: userSchema,
