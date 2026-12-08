@@ -1,13 +1,9 @@
-export type MeResponse = {
-    userId: string
-    login: string
-}
-/*...*/
+import * as z from 'zod'
+import {loginResponseSchema, type meResponseSchema} from "@/common/schemas/auth.schemas";
 
-export type LoginResponse = {
-    refreshToken: string
-    accessToken: string
-}
+
+export type MeResponse = z.infer<typeof meResponseSchema>
+export type LoginResponse = z.infer<typeof loginResponseSchema>
 
 // Arguments
 export type LoginArgs = {
