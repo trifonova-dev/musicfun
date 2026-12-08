@@ -8,6 +8,7 @@ import {baseApi} from "@/app/api/baseApi";
 import type {Images} from "@/common/types";
 import {playlistCreateResponseSchema, playlistsResponseSchema} from "@/features/playlists/model/playlists.schemas";
 import {errorToast} from "@/common/utils";
+import {imagesSchema} from "@/common/schemas";
 
 
 export const playlistsApi = baseApi.injectEndpoints({
@@ -35,21 +36,21 @@ export const playlistsApi = baseApi.injectEndpoints({
             providesTags: ["Playlist"],
 
         }),
-        createPlaylist: build.mutation<{ data: PlaylistData }, CreatePlaylistArgs>({
-            query: (CreatePlaylistArgs) => ({
+        createPlaylist: build.mutation({
+            query: (createPlaylistArgs: CreatePlaylistArgs) => ({
                 url: 'playlists',
                 method: 'post',
                 body: {
                     data: {
                         type: "playlists",
-                        attributes: CreatePlaylistArgs
+                        attributes: createPlaylistArgs
                     }
                 },
             }),
             responseSchema: playlistCreateResponseSchema,
             catchSchemaFailure: error => {
                 errorToast('Zod error. Details in the console', error.issues)
-                return { status: 'CUSTOM_ERROR', error: 'Schema validation failed' }
+                return {status: 'CUSTOM_ERROR', error: 'Schema validation failed'}
             },
             invalidatesTags: ["Playlist"],
         }),
@@ -126,6 +127,11 @@ export const playlistsApi = baseApi.injectEndpoints({
                     method: 'post',
                     body: formData
                 })
+            },
+            responseSchema: imagesSchema,
+            catchSchemaFailure: error => {
+                errorToast('Zod error. Details in the console', error.issues)
+                return {status: 'CUSTOM_ERROR', error: 'Schema validation failed'}
             },
             invalidatesTags: ["Playlist"]
         }),
