@@ -2,16 +2,15 @@ import type {
     CreatePlaylistArgs,
     FetchPlaylistsArgs,
     PlaylistCreatedEvent,
-    PlaylistData,
+    PlaylistData, PlaylistUpdatedEvent,
     UpdatePlaylistArgs
 } from "@/features/playlists/api/playlistsApi.types";
 import {baseApi} from "@/app/api/baseApi";
 import {playlistCreateResponseSchema, playlistsResponseSchema} from "@/features/playlists/model/playlists.schemas";
 import {withZodCatch} from "@/common/utils";
 import {imagesSchema} from "@/common/schemas";
-import {io} from "socket.io-client";
 import {SOCKET_EVENTS} from "@/common/constants";
-import {subscribeToEvent} from "@/common/socket/subscribeToEvent";
+import {subscribeToEvent} from "@/common/socket";
 
 
 export const playlistsApi = baseApi.injectEndpoints({
@@ -22,21 +21,12 @@ export const playlistsApi = baseApi.injectEndpoints({
                 params
             }),
             ...withZodCatch(playlistsResponseSchema),
-            keepUnusedDataFor: 0, // 👈 очистка сразу после размонтирования
+            keepUnusedDataFor: 0, // 👈 очистка кэша сразу после размонтирования
             // skipSchemaValidation: process.env.NODE_ENV === "production" ,
             onCacheEntryAdded: async (_arg, {cacheDataLoaded, updateCachedData, cacheEntryRemoved}) => {
                 await cacheDataLoaded;
 
-                const socket = io(import.meta.env.VITE_SOCKET_URL, {
-                    path: "/api/1.0/ws",
-                    transports: ["websocket"],
-                })
-
-                socket.on("connect", () => {
-                    console.log("connect to server" + " " + socket.id); // x8WIv7-mJelg7on_ALbx
-                });
-
-                subscribeToEvent<PlaylistCreatedEvent>(SOCKET_EVENTS.PLAYLIST_CREATED, (message) => {
+                const unsubscribe = subscribeToEvent<PlaylistCreatedEvent>(SOCKET_EVENTS.PLAYLIST_CREATED, (message) => {
                     const newPlaylist = message.payload.data
                     updateCachedData((state) => {
                         state.data.pop()
@@ -49,12 +39,21 @@ export const playlistsApi = baseApi.injectEndpoints({
                 })
 
 
-                await cacheEntryRemoved
+                const unsubscribe2 = subscribeToEvent<PlaylistUpdatedEvent>(SOCKET_EVENTS.PLAYLIST_UPDATED, (message) => {
+                    const newPlaylist = message.payload.data
+                    updateCachedData((state) => {
+                        const index = state.data.findIndex(playlist => playlist.id === newPlaylist.id)
+                        if (index !== -1) {
+                            state.data[index] = {...state.data[index], ...newPlaylist}
+                        }
+                    })
+                })
 
-                socket.on("disconnect", () => {
-                    console.log("disconnect" + " " + socket.id); // x8WIv7-mJelg7on_ALbx
-                });
-
+                await cacheEntryRemoved  //ждет пока пользователь уйдет со страницы
+                // пользователь ушёл со страницы → cacheEntryRemoved зарезолвился и только потом отписались
+                unsubscribe()
+                unsubscribe2()
+//нужноо добавить отписку!
             },
             providesTags: ["Playlist"],
         }),

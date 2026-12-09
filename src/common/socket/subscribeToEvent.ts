@@ -1,12 +1,9 @@
 import type {SocketEvents} from "@/common/constants";
-import {io} from "socket.io-client";
+import {getSocket} from "@/common/socket/getSocket";
+
 
 export const subscribeToEvent = <T>(event: SocketEvents, callback: (data: T) => void) => {
-    const socket = io(import.meta.env.VITE_SOCKET_URL, {
-        path: "/api/1.0/ws",
-        transports: ["websocket"],
-    })
-
+    const socket = getSocket()
     socket.on(event, callback);
 
     return () => {
