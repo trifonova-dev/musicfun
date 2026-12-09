@@ -8,6 +8,7 @@ import {baseApi} from "@/app/api/baseApi";
 import {playlistCreateResponseSchema, playlistsResponseSchema} from "@/features/playlists/model/playlists.schemas";
 import {withZodCatch} from "@/common/utils";
 import {imagesSchema} from "@/common/schemas";
+import {io} from "socket.io-client";
 
 
 export const playlistsApi = baseApi.injectEndpoints({
@@ -19,6 +20,21 @@ export const playlistsApi = baseApi.injectEndpoints({
             }),
             ...withZodCatch(playlistsResponseSchema),
             // skipSchemaValidation: process.env.NODE_ENV === "production" ,
+            onCacheEntryAdded: async (_arg, {cacheDataLoaded}) => {
+                const res = await cacheDataLoaded;
+
+                const socket = io("wss://musicfun.it-incubator.app", {
+                    path: "/api/1.0/ws",
+                    transports: ["websocket"],
+                })
+
+                socket.on("connect", () => {
+                    console.log("connect to server" + " " + socket.id); // x8WIv7-mJelg7on_ALbx
+                });
+
+                socket.on("tracks.playlist-created", (message: any) => {});
+
+            },
             providesTags: ["Playlist"],
         }),
         getOnePlaylist: build.query<{ data: PlaylistData }, string>({
