@@ -1,6 +1,7 @@
 import type {
     CreatePlaylistArgs,
-    FetchPlaylistsArgs, PlaylistCreatedEvent,
+    FetchPlaylistsArgs,
+    PlaylistCreatedEvent,
     PlaylistData,
     UpdatePlaylistArgs
 } from "@/features/playlists/api/playlistsApi.types";
@@ -9,6 +10,8 @@ import {playlistCreateResponseSchema, playlistsResponseSchema} from "@/features/
 import {withZodCatch} from "@/common/utils";
 import {imagesSchema} from "@/common/schemas";
 import {io} from "socket.io-client";
+import {SOCKET_EVENTS} from "@/common/constants";
+import {subscribeToEvent} from "@/common/socket/subscribeToEvent";
 
 
 export const playlistsApi = baseApi.injectEndpoints({
@@ -19,11 +22,12 @@ export const playlistsApi = baseApi.injectEndpoints({
                 params
             }),
             ...withZodCatch(playlistsResponseSchema),
+            keepUnusedDataFor: 0, // 👈 очистка сразу после размонтирования
             // skipSchemaValidation: process.env.NODE_ENV === "production" ,
-            onCacheEntryAdded: async (_arg, {cacheDataLoaded, updateCachedData}) => {
-                const res = await cacheDataLoaded;
+            onCacheEntryAdded: async (_arg, {cacheDataLoaded, updateCachedData, cacheEntryRemoved}) => {
+                await cacheDataLoaded;
 
-                const socket = io("wss://musicfun.it-incubator.app", {
+                const socket = io(import.meta.env.VITE_SOCKET_URL, {
                     path: "/api/1.0/ws",
                     transports: ["websocket"],
                 })
@@ -32,7 +36,7 @@ export const playlistsApi = baseApi.injectEndpoints({
                     console.log("connect to server" + " " + socket.id); // x8WIv7-mJelg7on_ALbx
                 });
 
-                socket.on("tracks.playlist-created", (message: PlaylistCreatedEvent) => {
+                subscribeToEvent<PlaylistCreatedEvent>(SOCKET_EVENTS.PLAYLIST_CREATED, (message) => {
                     const newPlaylist = message.payload.data
                     updateCachedData((state) => {
                         state.data.pop()
@@ -42,6 +46,13 @@ export const playlistsApi = baseApi.injectEndpoints({
                         // 2 вариант
                         // dispatch(playlistsApi.util.invalidateTags(['Playlist']))но тогда будут повторно уходить запросы
                     })
+                })
+
+
+                await cacheEntryRemoved
+
+                socket.on("disconnect", () => {
+                    console.log("disconnect" + " " + socket.id); // x8WIv7-mJelg7on_ALbx
                 });
 
             },
