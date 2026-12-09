@@ -1,6 +1,6 @@
 import type {
     CreatePlaylistArgs,
-    FetchPlaylistsArgs,
+    FetchPlaylistsArgs, PlaylistCreatedEvent,
     PlaylistData,
     UpdatePlaylistArgs
 } from "@/features/playlists/api/playlistsApi.types";
@@ -20,7 +20,7 @@ export const playlistsApi = baseApi.injectEndpoints({
             }),
             ...withZodCatch(playlistsResponseSchema),
             // skipSchemaValidation: process.env.NODE_ENV === "production" ,
-            onCacheEntryAdded: async (_arg, {cacheDataLoaded}) => {
+            onCacheEntryAdded: async (_arg, {cacheDataLoaded, updateCachedData}) => {
                 const res = await cacheDataLoaded;
 
                 const socket = io("wss://musicfun.it-incubator.app", {
@@ -32,7 +32,17 @@ export const playlistsApi = baseApi.injectEndpoints({
                     console.log("connect to server" + " " + socket.id); // x8WIv7-mJelg7on_ALbx
                 });
 
-                socket.on("tracks.playlist-created", (message: any) => {});
+                socket.on("tracks.playlist-created", (message: PlaylistCreatedEvent) => {
+                    const newPlaylist = message.payload.data
+                    updateCachedData((state) => {
+                        state.data.pop()
+                        state.data.unshift(newPlaylist);
+                        state.meta.totalCount = state.meta.totalCount + 1
+                        state.meta.pagesCount = Math.ceil(state.meta.totalCount / state.meta.pageSize)
+                        // 2 вариант
+                        // dispatch(playlistsApi.util.invalidateTags(['Playlist']))но тогда будут повторно уходить запросы
+                    })
+                });
 
             },
             providesTags: ["Playlist"],
